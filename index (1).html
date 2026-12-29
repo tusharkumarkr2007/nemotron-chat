@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Nemotron 3 Ultra Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121923;
+      --surface-2: #192231;
+      --border: #253247;
+      --text: #e9eff7;
+      --muted: #93a4bc;
+      --accent: #76b900;
+      --accent-dark: #5e9400;
+      --user-bg: #1c2c42;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+    }
+
+    .pill-toggle input { accent-color: var(--accent); }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { opacity: 0.8; }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome {
+      margin: auto;
+      max-width: 440px;
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .welcome strong {
+      color: var(--text);
+      display: block;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .msg {
+      max-width: min(860px, 92%);
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+      border: 1px solid transparent;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border-color: #2c4363;
+      border-bottom-right-radius: 4px;
+      white-space: pre-wrap;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--surface);
+      border-color: var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.error {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.08);
+      color: #fecaca;
+    }
+
+    .meta-line {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    details.think-box {
+      background: rgba(118, 185, 0, 0.06);
+      border: 1px solid rgba(118, 185, 0, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+
+    details.think-box summary {
+      cursor: pointer;
+      color: #b7e35b;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .think-body {
+      margin-top: 6px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.45;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .ans-body h2, .ans-body h3, .ans-body h4 {
+      margin: 10px 0 4px;
+      font-size: 15px;
+      color: #f3f7fc;
+    }
+
+    .ans-body code {
+      background: #0a0e14;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .code-wrap {
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #080b10;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      background: #141c28;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .code-wrap pre {
+      padding: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.8px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .code-wrap pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .composer {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    textarea#prompt {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      resize: none;
+      max-height: 150px;
+      outline: none;
+      line-height: 1.4;
+    }
+
+    textarea#prompt:focus { border-color: var(--accent); }
+
+    .send-btn {
+      background: var(--accent);
+      color: #091100;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stop-btn { background: var(--danger); color: #fff; }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal h2 { font-size: 16px; margin-bottom: 12px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .brand span { display: none; }
+      .msg { max-width: 96%; font-size: 14px; }
+      .pill-toggle span { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>Nemotron 3 Ultra</h1>
+        <span>550B Cloud Proxy Chat</span>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="pill-toggle" title="Deep reasoning mode">
+        <input type="checkbox" id="thinkingToggle" checked />
+        <span>Thinking</span>
+      </label>
+      <button class="icon-btn" id="settingsBtn" type="button">Settings</button>
+      <button class="icon-btn" id="clearBtn" type="button">Clear</button>
+    </div>
+  </header>
+
+  <main id="chat"></main>
+
+  <footer>
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="Kuch bhi poochhein ya code/study problem paste karein..."></textarea>
+      <button class="send-btn" id="sendBtn" type="button">Send</button>
+      <button class="send-btn stop-btn hidden" id="stopBtn" type="button">Stop</button>
+    </div>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal">
+      <h2>Connection & Model Settings</h2>
+
+      <div class="field">
+        <label>API Endpoint URL</label>
+        <input type="text" id="workerUrlInput" placeholder="/api/chat ya https://your-proxy.example.com" />
+        <div class="hint">Vercel par <b>/api/chat</b> hi rehne dein. Alag proxy (jaise Cloudflare Worker) ho toh uska full URL daalein (aakhiri / ke bina).</div>
+      </div>
+
+      <div class="field">
+        <label>App Passcode (agar server Env/Secret mein set kiya hai)</label>
+        <input type="password" id="passcodeInput" placeholder="APP_PASSCODE" />
+      </div>
+
+      <div class="field">
+        <label>System Prompt (model ka role/style)</label>
+        <textarea id="systemPromptInput" rows="3"></textarea>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Temperature (0 - 1.5)</label>
+          <input type="number" id="tempInput" step="0.1" min="0" max="1.5" />
+        </div>
+        <div class="field">
+          <label>Max Tokens</label>
+          <input type="number" id="maxTokensInput" step="256" min="256" max="16384" />
+        </div>
+      </div>
+
+      <label class="pill-toggle" style="width: fit-content;">
+        <input type="checkbox" id="streamInput" />
+        <span>Live Streaming ON</span>
+      </label>
+
+      <div class="modal-actions">
+        <button class="icon-btn" id="closeModalBtn" type="button">Cancel</button>
+        <button class="send-btn" id="saveSettingsBtn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Vercel setup ke liye default "/api/chat" set hai (GitHub repo mein api/chat.js ke saath).
+    // Agar alag Cloudflare Worker / Vercel URL use karna ho toh yahan ya app ke Settings mein badal dein.
+    const DEFAULT_API_URL = "/api/chat";
+
+    const SETTINGS_KEY = "nemotron_settings_v1";
+    const HISTORY_KEY = "nemotron_history_v1";
+
+    const defaultSettings = {
+      workerUrl: DEFAULT_API_URL,
+      passcode: "",
+      systemPrompt: "You are a helpful, accurate, and practical AI assistant. Give clear step-by-step explanations.",
+      temperature: 0.6,
+      maxTokens: 4096,
+      stream: true,
+      enableThinking: true,
+    };
+
+    let settings = loadSettings();
+    let history = loadHistory();
+    let abortController = null;
+
+    const chatEl = document.getElementById("chat");
+    const promptEl = document.getElementById("prompt");
+    const sendBtn = document.getElementById("sendBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const thinkingToggle = document.getElementById("thinkingToggle");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+
+    thinkingToggle.checked = settings.enableThinking;
+    renderAllHistory();
+
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        const merged = { ...defaultSettings, ...saved };
+        if (!merged.workerUrl || merged.workerUrl.includes("apna-subdomain")) {
+          merged.workerUrl = DEFAULT_API_URL;
+        }
+        return merged;
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch {}
+    }
+
+    function loadHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      history = history.slice(-60);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[c]));
+    }
+
+    function renderMarkdown(text) {
+      const parts = String(text || "").split(/```/);
+      let out = "";
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 1) {
+          const nl = parts[i].indexOf("\n");
+          const lang = nl >= 0 ? parts[i].slice(0, nl).trim() : "";
+          const code = nl >= 0 ? parts[i].slice(nl + 1) : parts[i];
+          out +=
+            `<div class="code-wrap">` +
+            `<div class="code-head"><span>${escapeHtml(lang || "code")}</span>` +
+            `<button class="copy-btn" type="button" onclick="copyCode(this)">Copy</button></div>` +
+            `<pre><code>${escapeHtml(code)}</code></pre></div>`;
+        } else {
+          const inlineCodes = [];
+          let html = escapeHtml(parts[i]);
+          html = html.replace(/`([^`\n]+)`/g, (_, c) => {
+            inlineCodes.push(`<code>${c}</code>`);
+            return `§§CODE_${inlineCodes.length - 1}§§`;
+          });
+          html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+          html = html.replace(/(^|\n)###\s+([^\n]+)/g, "$1<h4>$2</h4>");
+          html = html.replace(/(^|\n)##\s+([^\n]+)/g, "$1<h3>$2</h3>");
+          html = html.replace(/(^|\n)#\s+([^\n]+)/g, "$1<h2>$2</h2>");
+          html = html.replace(/(^|\n)[-*]\s+([^\n]+)/g, "$1• $2");
+          html = html.replace(/\n/g, "<br>");
+          html = html.replace(/<\/h([234])><br>/g, "</h$1>");
+          html = html.replace(/§§CODE_(\d+)§§/g, (_, idx) => inlineCodes[Number(idx)] || "");
+          out += html;
+        }
+      }
+      return out;
+    }
+
+    window.copyCode = function (btn) {
+      const code = btn.closest(".code-wrap").querySelector("code").innerText;
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));
+      } else {
+        fallbackCopy(code, done);
+      }
+    };
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        cb();
+      } catch {}
+      ta.remove();
+    }
+
+    function parseInlineThink(content) {
+      const start = content.indexOf("<think>");
+      if (start === -1) return { think: "", answer: content };
+      const end = content.indexOf("</think>", start + 7);
+      if (end === -1) {
+        return {
+          think: content.slice(start + 7),
+          answer: content.slice(0, start).trim(),
+        };
+      }
+      return {
+        think: content.slice(start + 7, end),
+        answer: (content.slice(0, start) + "\n" + content.slice(end + 8)).trim(),
+      };
+    }
+
+    function isNearBottom() {
+      return chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 140;
+    }
+
+    function renderAllHistory() {
+      chatEl.innerHTML = "";
+      if (history.length === 0) {
+        chatEl.innerHTML =
+          `<div class="welcome">` +
+          `<strong>Nemotron 3 Ultra Live</strong>` +
+          `Vercel ke saath default endpoint <b>/api/chat</b> pehle se set hai. ` +
+          `Agar aapne <b>APP_PASSCODE</b> lagaya hai toh upar <b>Settings</b> mein daal kar Save karein aur chat shuru karein.` +
+          `</div>`;
+        return;
+      }
+      for (const m of history) {
+        if (m.role === "user") {
+          appendUserBubble(m.content);
+        } else if (m.role === "assistant") {
+          const b = createAssistantBubble();
+          updateAssistantBubble(b, m.thinking || "", m.content, false, m.provider || "");
+        }
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function appendUserBubble(text) {
+      const welcome = chatEl.querySelector(".welcome");
+      if (welcome) welcome.remove();
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      chatEl.appendChild(div);
+      return div;
+    }
+
+    function createAssistantBubble() {
+      const div = document.createElement("div");
+      div.className = "msg assistant";
+      div.innerHTML =
+        `<details class="think-box hidden" open><summary>Thinking...</summary><div class="think-body"></div></details>` +
+        `<div class="ans-body">Soch raha hoon...</div>` +
+        `<div class="meta-line hidden"></div>`;
+      chatEl.appendChild(div);
+      return div;
+    }
+
+    function updateAssistantBubble(bubble, thinking, answer, isStreaming, provider) {
+      const stick = isNearBottom();
+      const thinkBox = bubble.querySelector(".think-box");
+      const thinkBody = bubble.querySelector(".think-body");
+      const thinkSummary = thinkBox.querySelector("summary");
+      const ansBody = bubble.querySelector(".ans-body");
+      const metaLine = bubble.querySelector(".meta-line");
+
+      if (thinking && thinking.trim()) {
+        thinkBox.classList.remove("hidden");
+        thinkBody.textContent = thinking.trim();
+        thinkSummary.textContent = isStreaming && !answer ? "Thinking (live)..." : "Thinking process dekhein";
+        if (!isStreaming && answer) thinkBox.open = false;
+      } else {
+        thinkBox.classList.add("hidden");
+      }
+
+      if (answer && answer.trim()) {
+        ansBody.innerHTML = renderMarkdown(answer);
+      } else if (isStreaming) {
+        ansBody.textContent = thinking ? "Jawaab likh raha hoon..." : "Connecting to Nemotron 3 Ultra...";
+      }
+
+      if (provider && !isStreaming) {
+        metaLine.classList.remove("hidden");
+        metaLine.textContent = `via ${provider}`;
+      } else {
+        metaLine.classList.add("hidden");
+      }
+
+      if (stick) chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function setBusy(busy) {
+      sendBtn.classList.toggle("hidden", busy);
+      stopBtn.classList.toggle("hidden", !busy);
+      sendBtn.disabled = busy;
+      promptEl.disabled = busy;
+    }
+
+    function parseTemp(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n)) return 0.6;
+      return Math.min(Math.max(n, 0), 1.5);
+    }
+
+    function parseMaxTokens(val) {
+      const n = parseInt(val, 10);
+      if (!Number.isFinite(n)) return 4096;
+      return Math.min(Math.max(n, 128), 16384);
+    }
+
+    async function sendMessage() {
+      const text = promptEl.value.trim();
+      if (!text || abortController) return;
+
+      const rawUrl = (settings.workerUrl || DEFAULT_API_URL).trim();
+      const endpointUrl = rawUrl === "/" ? "/api/chat" : rawUrl.replace(/\/+$/, "");
+      if (!endpointUrl) {
+        openSettings();
+        return;
+      }
+
+      promptEl.value = "";
+      promptEl.style.height = "auto";
+      appendUserBubble(text);
+      history.push({ role: "user", content: text });
+      saveHistory();
+
+      const apiMessages = [];
+      if (settings.systemPrompt && settings.systemPrompt.trim()) {
+        apiMessages.push({ role: "system", content: settings.systemPrompt.trim() });
+      }
+      for (const m of history) {
+        if (m.role === "user" || m.role === "assistant") {
+          apiMessages.push({ role: m.role, content: m.content });
+        }
+      }
+
+      const bubble = createAssistantBubble();
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      const headers = { "Content-Type": "application/json" };
+      if (settings.passcode) headers["x-app-passcode"] = settings.passcode;
+
+      abortController = new AbortController();
+      setBusy(true);
+
+      let thinkingRaw = "";
+      let contentRaw = "";
+      let providerUsed = "";
+
+      try {
+        const res = await fetch(endpointUrl, {
+          method: "POST",
+          headers,
+          signal: abortController.signal,
+          body: JSON.stringify({
+            messages: apiMessages,
+            enable_thinking: thinkingToggle.checked,
+            temperature: parseTemp(settings.temperature),
+            max_tokens: parseMaxTokens(settings.maxTokens),
+            stream: Boolean(settings.stream),
+          }),
+        });
+
+        providerUsed = res.headers.get("X-Provider") || "";
+
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            errMsg = errJson.error + (errJson.details ? `\n${errJson.details}` : "");
+          } catch {
+            errMsg = (await res.text()).slice(0, 400);
+          }
+          if (res.status === 401) errMsg += "\nTip: Settings mein exact APP_PASSCODE check karein.";
+          if (res.status === 404) errMsg += "\nTip: Check karein repo mein api/chat.js deploy hua hai (Vercel URL par) ya Settings mein full Worker URL daalein.";
+          if (res.status === 429) errMsg += "\nTip: Free rate limit hit hui — ~15-20 sec wait karke dobara try karein.";
+          throw new Error(errMsg);
+        }
+
+        if (settings.stream && res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          const handleLine = (rawLine) => {
+            const line = rawLine.trim();
+            if (!line || !line.startsWith("data:")) return;
+            const payload = line.slice(5).trim();
+            if (payload === "[DONE]") return;
+            let json;
+            try { json = JSON.parse(payload); } catch { return; }
+            const delta = json.choices && json.choices[0] && json.choices[0].delta;
+            if (!delta) return;
+            if (delta.reasoning_content) thinkingRaw += delta.reasoning_content;
+            if (delta.content) contentRaw += delta.content;
+            const parsed = parseInlineThink(contentRaw);
+            const combinedThink = (thinkingRaw + (parsed.think ? "\n" + parsed.think : "")).trim();
+            updateAssistantBubble(bubble, combinedThink, parsed.answer, true, providerUsed);
+          };
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) handleLine(line);
+          }
+          if (buffer.trim()) handleLine(buffer);
+        } else {
+          const json = await res.json();
+          const msg = (json.choices && json.choices[0] && json.choices[0].message) || {};
+          thinkingRaw = msg.reasoning_content || "";
+          contentRaw = msg.content || "";
+        }
+
+        const parsed = parseInlineThink(contentRaw);
+        const finalThink = (thinkingRaw + (parsed.think ? "\n" + parsed.think : "")).trim();
+        const finalAnswer = parsed.answer.trim() || "(Empty response received — dobara try karein.)";
+
+        updateAssistantBubble(bubble, finalThink, finalAnswer, false, providerUsed);
+        history.push({ role: "assistant", content: finalAnswer, thinking: finalThink, provider: providerUsed });
+        saveHistory();
+      } catch (err) {
+        if (err.name === "AbortError") {
+          const parsed = parseInlineThink(contentRaw);
+          const finalThink = (thinkingRaw + (parsed.think ? "\n" + parsed.think : "")).trim();
+          const finalAnswer = (parsed.answer.trim() || "") + "\n\n*(Stopped)*";
+          updateAssistantBubble(bubble, finalThink, finalAnswer, false, providerUsed);
+          if (parsed.answer.trim()) {
+            history.push({ role: "assistant", content: parsed.answer.trim(), thinking: finalThink, provider: providerUsed });
+            saveHistory();
+          }
+        } else {
+          bubble.classList.add("error");
+          const ansBody = bubble.querySelector(".ans-body");
+          let msg = err.message || "Network error";
+          if (msg === "Failed to fetch") {
+            msg =
+              "API endpoint tak connect nahi hua (Failed to fetch).\nCheck karein:\n" +
+              "1. Agar yeh file seedha phone/file manager (file://) se kholi hai, toh ise GitHub + Vercel par deploy karke live URL se kholein.\n" +
+              "2. Settings mein API Endpoint URL sahi hai (/api/chat Vercel ke liye, ya full proxy URL)?\n" +
+              "3. Browser mein <your-url>/api/chat kholne par status: ok aa raha hai?";
+          }
+          ansBody.innerHTML = escapeHtml(msg).replace(/\n/g, "<br>");
+        }
+      } finally {
+        abortController = null;
+        setBusy(false);
+        promptEl.focus();
+      }
+    }
+
+    function openSettings() {
+      document.getElementById("workerUrlInput").value = settings.workerUrl;
+      document.getElementById("passcodeInput").value = settings.passcode;
+      document.getElementById("systemPromptInput").value = settings.systemPrompt;
+      document.getElementById("tempInput").value = settings.temperature;
+      document.getElementById("maxTokensInput").value = settings.maxTokens;
+      document.getElementById("streamInput").checked = settings.stream;
+      modalBackdrop.classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      modalBackdrop.classList.add("hidden");
+    }
+
+    document.getElementById("settingsBtn").addEventListener("click", openSettings);
+    document.getElementById("closeModalBtn").addEventListener("click", closeSettings);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeSettings();
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const enteredUrl = document.getElementById("workerUrlInput").value.trim().replace(/\/+$/, "");
+      settings.workerUrl = enteredUrl || DEFAULT_API_URL;
+      settings.passcode = document.getElementById("passcodeInput").value;
+      settings.systemPrompt = document.getElementById("systemPromptInput").value;
+      settings.temperature = parseTemp(document.getElementById("tempInput").value);
+      settings.maxTokens = parseMaxTokens(document.getElementById("maxTokensInput").value);
+      settings.stream = document.getElementById("streamInput").checked;
+      saveSettings();
+      closeSettings();
+    });
+
+    thinkingToggle.addEventListener("change", () => {
+      settings.enableThinking = thinkingToggle.checked;
+      saveSettings();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (history.length === 0) return;
+      if (confirm("Poori chat history clear karni hai?")) {
+        history = [];
+        saveHistory();
+        renderAllHistory();
+      }
+    });
+
+    sendBtn.addEventListener("click", sendMessage);
+    stopBtn.addEventListener("click", () => {
+      if (abortController) abortController.abort();
+    });
+
+    promptEl.addEventListener("input", () => {
+      promptEl.style.height = "auto";
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 150) + "px";
+    });
+
+    promptEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width: 768px)").matches) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
